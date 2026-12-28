@@ -1,0 +1,141 @@
+==============================================================================
+DATA
+==============================================================================
+10,992 consumer-months | 999 customers
+
+==============================================================================
+Q1. Distribution of the financial health score, and seasonality
+==============================================================================
+{'count': 10992.0, 'mean': 66.37, 'std': 9.48, 'min': 0.8, '25%': 60.7, '50%': 67.7, '75%': 73.2, 'max': 90.2}
+Skew: -0.916 | p05 50.2 | p25 60.7 | p50 67.7 | p75 73.2 | p90 77.2
+Share of consumer-months by health segment:
+                  n  share_%
+health_seg_en               
+Stable         7965    72.46
+Watchlist      2457    22.35
+Healthy         475     4.32
+Stressed         95     0.86
+By month:
+           fh_mean  stressed  credit_util  spend_to_income
+month_num                                                 
+1           71.716        21        0.132            0.482
+2           73.630         5        0.124            0.452
+3           67.278         5        0.180            0.654
+4           68.703         6        0.167            0.609
+5           66.932         6        0.183            0.667
+6           63.296         7        0.216            0.787
+7           63.791         6        0.213            0.773
+8           63.298         5        0.217            0.789
+9           67.736         4        0.177            0.646
+10          68.183         2        0.172            0.631
+11          67.530         3        0.178            0.652
+12          54.245        25        0.343            1.252
+Most stressed months: month 12 (25), month 1 (21) = 48% of 95 stressed consumer-months
+Customers ever stressed: 70 | exactly 1 month: 52 | 2+ months: 18 | yearly mean below 40: 0
+
+==============================================================================
+Q2. Factors associated with low financial health
+==============================================================================
+OLS health ~ 5 ratios: R2 = 0.879 (high: the score is largely built from these ratios)
+Spearman correlation with the health score:
+spend_to_income_ratio      -0.947
+credit_utilization_ratio   -0.874
+spending_volatility        -0.525
+engagement_score           -0.316
+transaction_count          -0.258
+active_transaction_days    -0.253
+online_spend_ratio         -0.231
+category_diversity         -0.137
+transaction_recency_days    0.067
+essential_spend_ratio       0.474
+Engagement vs health: raw -0.316 | controlling online spend -0.228 | also spend-to-income and credit utilisation -0.109
+Stressed (95) vs Healthy (475), Cliff's delta:
+                          stressed_med  healthy_med  cliffs_delta
+credit_utilization_ratio         0.552        0.076         1.000
+spend_to_income_ratio            1.967        0.289         1.000
+spending_volatility              2.042        0.999         0.968
+essential_spend_ratio            0.282        0.616        -0.951
+engagement_score                81.400       73.500         0.548
+online_spend_ratio               0.325        0.160         0.427
+active_transaction_days         27.000       27.000         0.186
+transaction_count               77.000       74.000         0.182
+category_diversity              14.000       14.000         0.097
+transaction_recency_days         0.000        0.000         0.004
+Early warning for low health next month (73 positives / 9993 rows), single-variable AUC:
+  essential_spend_ratio      0.561
+  online_spend_ratio         0.403
+  spend_to_income_ratio      0.658
+  credit_utilization_ratio   0.659
+  spending_volatility        0.505
+  current health (reversed)  0.643
+
+==============================================================================
+Q3. Differences by age, occupation and province (customer level)
+==============================================================================
+
+[Age band] Kruskal-Wallis H=10.65, p=0.05871 | eta^2=0.0085 (6 groups, min n=1)
+          n_cust  health  ci95  ever_stressed_pct
+age_band                                         
+<=24          69   65.75  1.03               5.80
+25-34        177   65.79  0.69               9.04
+45-54        198   65.98  0.65              10.61
+35-44        165   66.44  0.65               3.03
+65+          215   66.56  0.71               6.98
+55-64        175   66.97  0.67               5.14
+
+[Occupation group] Kruskal-Wallis H=280.93, p=2.876e-55 | eta^2=0.2714 (10 groups, min n=30)
+                        n_cust  health  ci95  ever_stressed_pct
+occupation_group                                               
+Staff & Support             45   61.54  1.37              24.44
+Public Sector               73   63.37  1.11               9.59
+Unclassified                60   64.07  1.26               5.00
+Specialist / Analyst       269   65.27  0.38               6.32
+Education                   54   65.92  1.11               5.56
+Professional / Science     202   65.94  0.60               9.41
+IT & Technical              44   66.06  1.25              11.36
+Healthcare                  47   69.20  1.56               2.13
+Management                  68   70.02  1.03               1.47
+Engineering                107   70.64  0.45               1.87
+
+[Province / city] Kruskal-Wallis H=24.77, p=0.02471 | eta^2=0.0358 (14 groups, min n=30)
+                       n_cust  health  ci95  ever_stressed_pct
+province_city                                                 
+Đà Nẵng                    31   64.66  1.48              19.35
+Lâm Đồng                   40   65.63  2.10               7.50
+Đồng Nai                   49   65.93  1.03               6.12
+Thanh Hóa                  36   66.01  1.53               8.33
+Đồng Tháp                  36   66.19  1.44               2.78
+Nghệ An                    36   66.43  1.56              11.11
+Phú Thọ                    37   66.44  1.30               2.70
+Bắc Ninh                   30   66.49  1.29              10.00
+An Giang                   34   66.50  1.45               0.00
+Hưng Yên                   37   66.64  1.68               8.11
+Hải Phòng                  35   67.00  1.26               2.86
+Cần Thơ                    45   67.06  1.38               4.44
+Thành phố Hồ Chí Minh     135   67.59  0.76               5.93
+Hà Nội                     80   67.82  0.80               6.25
+
+==============================================================================
+Q4. Stressed but highly engaged (health < 40 and engagement >= 65)
+==============================================================================
+Consumer-months: 91/10,992 (0.83%)
+Customers with 1+ such month: 67/999 (6.71%) | 2+ months: 17
+Same rule on yearly averages: 0 customers
+Sensitivity to the engagement cutoff:
+                   month_rows  customers
+engagement cutoff                       
+55                         95         70
+60                         93         69
+65                         91         67
+70                         81         64
+75                         73         59
+Profile (mean, consumer-month):
+                          crossover  all_others
+financial_health_score       29.264      66.676
+engagement_score             82.049      77.784
+credit_utilization_ratio      0.574       0.189
+spend_to_income_ratio         2.054       0.688
+essential_spend_ratio         0.297       0.482
+online_spend_ratio            0.331       0.209
+category_diversity           13.538      13.663
+transaction_count           123.582     168.897
